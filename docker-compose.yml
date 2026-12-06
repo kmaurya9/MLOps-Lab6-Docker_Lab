@@ -1,0 +1,29 @@
+services:
+  # Service 1: train the models and write artifacts to the shared volume
+  trainer:
+    build:
+      context: ./training
+      dockerfile: Dockerfile.train
+    container_name: bank_trainer
+    volumes:
+      - ./data:/app/data:ro        # dataset from the host (read-only)
+      - model_store:/app/model     # shared volume: trainer writes here
+
+  # Service 2: serve predictions once training has finished successfully
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.api
+    container_name: bank_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - model_store:/app/model:ro  # shared volume: api only reads
+    environment:
+      - LOG_LEVEL=info
+    depends_on:
+      trainer:
+        condition: service_completed_successfully
+
+volumes:
+  model_store:

@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Term Deposit Predictor</title>
+<style>
+  :root {
+    --bg: #f4f6f9; --card: #ffffff; --text: #1f2933; --muted: #6b7785; --border: #dde3ea;
+    --accent: #2563eb; --low: #d64545; --medium: #e0a526; --high: #2f9e66;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { background: #1e293b; color: #fff; padding: 20px 32px; }
+  header h1 { margin: 0; font-size: 1.4rem; }
+  header p { margin: 4px 0 0; color: #cbd5e1; font-size: .9rem; }
+  main { max-width: 1150px; margin: 24px auto; padding: 0 16px; display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+  @media (max-width: 860px) { main { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 20px; }
+  h2 { font-size: 1rem; margin: 0 0 12px; }
+  fieldset { border: none; padding: 0; margin: 0 0 18px; }
+  legend { font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin-bottom: 8px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+  label { display: flex; flex-direction: column; justify-content: flex-end; font-size: .82rem; gap: 4px; }
+  input, select { padding: 7px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: .9rem; background: #fff; }
+  input:focus, select:focus { outline: 2px solid var(--accent); border-color: transparent; }
+  button { background: var(--accent); color: #fff; border: none; border-radius: 6px; padding: 10px 22px; font-size: .95rem; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .gauge { text-align: center; }
+  .gauge svg { width: 100%; max-width: 260px; }
+  .prob { font-size: 2.2rem; font-weight: 700; margin-top: -8px; }
+  .badge { display: inline-block; padding: 4px 14px; border-radius: 999px; color: #fff; font-weight: 600; font-size: .85rem; margin-top: 6px; }
+  .placeholder { color: var(--muted); font-size: .9rem; text-align: center; }
+  .error { color: var(--low); font-size: .85rem; margin-top: 10px; white-space: pre-wrap; }
+  table { width: 100%; border-collapse: collapse; font-size: .8rem; }
+  th, td { padding: 6px 4px; text-align: right; border-bottom: 1px solid var(--border); }
+  th:first-child, td:first-child { text-align: left; }
+  tr.best td { font-weight: 700; }
+  .muted { color: var(--muted); font-size: .8rem; }
+  aside { display: flex; flex-direction: column; gap: 20px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Term Deposit Subscription Predictor</h1>
+  <p>Will this bank client subscribe to a term deposit if contacted in the campaign?</p>
+</header>
+
+<main>
+  <section class="card">
+    <form id="form">
+      <fieldset>
+        <legend>Client profile</legend>
+        <div class="grid">
+          <label>Age <input type="number" name="age" min="17" max="100" value="35" required></label>
+          <label>Job
+            <select name="job">
+              <option>admin.</option><option>blue-collar</option><option>entrepreneur</option>
+              <option>housemaid</option><option>management</option><option>retired</option>
+              <option>self-employed</option><option>services</option><option>student</option>
+              <option>technician</option><option>unemployed</option><option>unknown</option>
+            </select>
+          </label>
+          <label>Marital status
+            <select name="marital">
+              <option selected>married</option><option>single</option><option>divorced</option><option>unknown</option>
+            </select>
+          </label>
+          <label>Education
+            <select name="education">
+              <option>basic.4y</option><option>basic.6y</option><option>basic.9y</option>
+              <option>high.school</option><option>illiterate</option><option>professional.course</option>
+              <option selected>university.degree</option><option>unknown</option>
+            </select>
+          </label>
+          <label>Credit in default?
+            <select name="default"><option>no</option><option>yes</option><option>unknown</option></select>
+          </label>
+          <label>Housing loan?
+            <select name="housing"><option>no</option><option selected>yes</option><option>unknown</option></select>
+          </label>
+          <label>Personal loan?
+            <select name="loan"><option>no</option><option>yes</option><option>unknown</option></select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>This campaign</legend>
+        <div class="grid">
+          <label>Contact type
+            <select name="contact"><option>cellular</option><option>telephone</option></select>
+          </label>
+          <label>Month
+            <select name="month">
+              <option>jan</option><option>feb</option><option>mar</option><option>apr</option>
+              <option selected>may</option><option>jun</option><option>jul</option><option>aug</option>
+              <option>sep</option><option>oct</option><option>nov</option><option>dec</option>
+            </select>
+          </label>
+          <label>Day of week
+            <select name="day_of_week">
+              <option>mon</option><option>tue</option><option>wed</option><option selected>thu</option><option>fri</option>
+            </select>
+          </label>
+          <label>Contacts this campaign <input type="number" name="campaign" min="1" value="1" required></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Previous campaign</legend>
+        <div class="grid">
+          <label>Days since last contact (999 = never) <input type="number" name="pdays" min="0" value="999" required></label>
+          <label>Previous contacts <input type="number" name="previous" min="0" value="0" required></label>
+          <label>Previous outcome
+            <select name="poutcome"><option>nonexistent</option><option>failure</option><option>success</option></select>
+          </label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Economic indicators</legend>
+        <div class="grid">
+          <label>Employment variation rate <input type="number" step="any" name="emp_var_rate" value="-1.8" required></label>
+          <label>Consumer price index <input type="number" step="any" name="cons_price_idx" value="92.893" required></label>
+          <label>Consumer confidence index <input type="number" step="any" name="cons_conf_idx" value="-46.2" required></label>
+          <label>Euribor 3 month rate <input type="number" step="any" name="euribor3m" value="1.299" required></label>
+          <label>Number employed (thousands) <input type="number" step="any" name="nr_employed" value="5099.1" required></label>
+        </div>
+      </fieldset>
+
+      <button type="submit" id="btn">Predict</button>
+      <div class="error" id="error"></div>
+    </form>
+  </section>
+
+  <aside>
+    <section class="card gauge">
+      <h2>Prediction</h2>
+      <svg viewBox="0 0 200 115" aria-hidden="true">
+        <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="#e5e9f0" stroke-width="18" stroke-linecap="round"/>
+        <path id="arc" d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--accent)" stroke-width="18"
+              stroke-linecap="round" stroke-dasharray="0 252" stroke-opacity="0" style="transition: stroke-dasharray .6s, stroke .6s"/>
+      </svg>
+      <div id="result"><p class="placeholder">Fill in the client details and press Predict.</p></div>
+    </section>
+
+    <section class="card">
+      <h2>Trained models</h2>
+      <div id="metrics"><p class="muted">Loading...</p></div>
+    </section>
+  </aside>
+</main>
+
+<script>
+  const ARC_LENGTH = 252; // ~ length of the semicircle path
+  const COLORS = { Low: "var(--low)", Medium: "var(--medium)", High: "var(--high)" };
+  const NUMERIC = ["age", "campaign", "pdays", "previous", "emp_var_rate", "cons_price_idx",
+                   "cons_conf_idx", "euribor3m", "nr_employed"];
+
+  const form = document.getElementById("form");
+  const btn = document.getElementById("btn");
+  const errorBox = document.getElementById("error");
+
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    errorBox.textContent = "";
+    btn.disabled = true;
+
+    const payload = Object.fromEntries(new FormData(form));
+    NUMERIC.forEach((k) => (payload[k] = Number(payload[k])));
+
+    try {
+      const res = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail, null, 2));
+      showResult(data);
+    } catch (err) {
+      errorBox.textContent = "Prediction failed: " + err.message;
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  function showResult({ subscribe_probability: p, likelihood }) {
+    const arc = document.getElementById("arc");
+    arc.style.strokeDasharray = `${p * ARC_LENGTH} ${ARC_LENGTH}`;
+    arc.style.stroke = COLORS[likelihood];
+    arc.setAttribute("stroke-opacity", p > 0 ? 1 : 0);
+    document.getElementById("result").innerHTML = `
+      <div class="prob">${(p * 100).toFixed(1)}%</div>
+      <div class="muted">chance of subscribing</div>
+      <span class="badge" style="background:${COLORS[likelihood]}">${likelihood} likelihood</span>`;
+  }
+
+  fetch("/metrics")
+    .then((r) => (r.ok ? r.json() : Promise.reject()))
+    .then((m) => {
+      const rows = Object.entries(m.all_results).map(([name, r]) => `
+        <tr class="${name === m.best_model ? "best" : ""}">
+          <td>${name}${name === m.best_model ? " ★" : ""}</td>
+          <td>${r.accuracy}</td><td>${r.f1}</td><td>${r.roc_auc}</td>
+        </tr>`).join("");
+      document.getElementById("metrics").innerHTML = `
+        <table>
+          <tr><th>Model</th><th>Acc</th><th>F1</th><th>AUC</th></tr>${rows}
+        </table>
+        <p class="muted">★ selected by ${m.selection_metric.toUpperCase()} on ${m.dataset_rows.toLocaleString()} rows</p>`;
+    })
+    .catch(() => (document.getElementById("metrics").innerHTML = '<p class="muted">No metrics available.</p>'));
+</script>
+</body>
+</html>

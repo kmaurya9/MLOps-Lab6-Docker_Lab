@@ -1,0 +1,13 @@
+# Training image: preprocesses the data, trains the candidate models and
+# writes the best model + preprocessor + metrics into /app/model.
+FROM python:3.10-slim
+
+WORKDIR /app
+
+# Install dependencies first so this layer is cached between code changes
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+
+COPY preprocess.py train.py ./
+
+CMD ["python", "train.py"]
